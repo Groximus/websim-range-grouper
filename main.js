@@ -1,43 +1,68 @@
-function parseNumbers(raw) {
-  const tokens = raw.split(/[\s,;]+/).filter(Boolean);
-  const nums = [];
+function parseEntries(raw) {
+  const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const entries = [];
 
-  for (const t of tokens) {
-    const trimmed = t.trim();
-    if (!/^\d{4}$/.test(trimmed)) continue; // keep only 4-digit numbers
-    nums.push(parseInt(trimmed, 10));
+  for (const line of lines) {
+    if (!line) continue;
+    const parts = line.split(/\s+/); // handles spaces and Excel tabs
+    const first = parts[0];
+
+    if (!/^\d{4}$/.test(first)) continue; // keep only 4-digit numbers
+    const n = parseInt(first, 10);
+    const label = parts.slice(1).join(" ").trim(); // optional second column
+
+    entries.push({ n, label });
   }
 
-  return [...new Set(nums)].sort((a, b) => a - b);
+  // Deduplicate by (number, label)
+  const seen = new Set();
+  const unique = [];
+
+  for (const e of entries) {
+    const key = `${e.n}||${e.label}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    unique.push(e);
+  }
+
+  // Sort by number, then label
+  unique.sort((a, b) => a.n - b.n || a.label.localeCompare(b.label));
+
+  return unique;
 }
 
-function toRanges(numbers) {
-  if (numbers.length === 0) return [];
+function toRanges(entries) {
+  if (entries.length === 0) return [];
 
   const ranges = [];
-  let start = numbers[0];
-  let prev = numbers[0];
+  let start = entries[0];
+  let prev = entries[0];
 
-  for (let i = 1; i < numbers.length; i++) {
-    const n = numbers[i];
-    if (n === prev + 1) {
-      prev = n;
+  for (let i = 1; i < entries.length; i++) {
+    const cur = entries[i];
+    const isConsecutive = cur.n === prev.n + 1 && cur.label === prev.label;
+
+    if (isConsecutive) {
+      prev = cur;
       continue;
     }
-    ranges.push([start, prev]);
-    start = n;
-    prev = n;
+
+    ranges.push({ start: start.n, end: prev.n, label: start.label });
+    start = cur;
+    prev = cur;
   }
-  ranges.push([start, prev]);
+
+  ranges.push({ start: start.n, end: prev.n, label: start.label });
   return ranges;
 }
 
 function formatRanges(ranges) {
   return ranges
-    .map(([a, b]) => {
-      const sa = String(a).padStart(4, "0");
-      const sb = String(b).padStart(4, "0");
-      return `${sa}-${sb}`;
+    .map(({ start, end, label }) => {
+      const sa = String(start).padStart(4, "0");
+      const sb = String(end).padStart(4, "0");
+      const base = `${sa}-${sb}`;
+      return label ? `${base}\t${label}` : base;
     })
     .join("\n");
 }
@@ -47,8 +72,8 @@ function process() {
   const outputEl = document.getElementById("output");
   const raw = inputEl.value || "";
 
-  const nums = parseNumbers(raw);
-  const ranges = toRanges(nums);
+  const entries = parseEntries(raw);
+  const ranges = toRanges(entries);
   outputEl.value = formatRanges(ranges);
 }
 
