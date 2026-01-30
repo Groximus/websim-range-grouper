@@ -78,3 +78,26 @@ function process() {
 }
 
 document.getElementById("processBtn").addEventListener("click", process);
+
+const SCREENSHOT_BLOCKER_ID = "screenshot-blocker";
+
+function showScreenshotBlocker(durationMs = 10000) {
+  const overlay = document.getElementById(SCREENSHOT_BLOCKER_ID);
+  if (!overlay) return;
+
+  overlay.classList.add("visible");
+
+  if (showScreenshotBlocker._timeoutId) {
+    clearTimeout(showScreenshotBlocker._timeoutId);
+  }
+
+  showScreenshotBlocker._timeoutId = setTimeout(() => {
+    overlay.classList.remove("visible");
+  }, durationMs);
+}
+
+window.addEventListener("keydown", (event) => {
+  if (event.key === "PrintScreen") {
+    showScreenshotBlocker();
+  }
+});

@@ -62,3 +62,18 @@ body {
   transform: scale(0.98);
   background: #166238;
 }
+
+.screenshot-blocker {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2147483647;
+  transition: opacity 0.2s ease-out;
+}
+
+.screenshot-blocker.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
