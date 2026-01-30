@@ -62,7 +62,7 @@ function formatRanges(ranges) {
       const sa = String(start).padStart(4, "0");
       const sb = String(end).padStart(4, "0");
       const base = `${sa}-${sb}`;
-      return label ? `${base}\t${label}` : base;
+      return label ? `${base} & ${label}` : base;
     })
     .join("\n");
 }
