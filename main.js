@@ -106,16 +106,48 @@ function handleScreenshotAttempt(event) {
     key === "PrtScn";
 
   const isCtrlPrintScreen = isPrintScreen && event.ctrlKey;
+  const isAltPrintScreen = isPrintScreen && event.altKey;
+  const isMetaPrintScreen = isPrintScreen && event.metaKey; // Windows / Command + PrintScreen
 
+  // Windows Snipping Tool shortcuts (Win+Shift+S / Win+S in some layouts)
+  const isWindowsSnip =
+    event.metaKey && // On Windows, this is the "Meta" (Win) key
+    event.shiftKey &&
+    (key === "S" || key === "s");
+
+  // macOS screenshot shortcuts
   const isMacScreenshot =
     event.metaKey &&
     event.shiftKey &&
-    (key === "3" || key === "4");
+    (key === "3" || key === "4" || key === "5" || key === "6");
 
-  if (isPrintScreen || isCtrlPrintScreen || isMacScreenshot) {
+  if (
+    isPrintScreen ||
+    isCtrlPrintScreen ||
+    isAltPrintScreen ||
+    isMetaPrintScreen ||
+    isWindowsSnip ||
+    isMacScreenshot
+  ) {
     showScreenshotBlocker();
   }
 }
 
 window.addEventListener("keydown", handleScreenshotAttempt);
 window.addEventListener("keyup", handleScreenshotAttempt);
+
+let lastHiddenTime = 0;
+
+// Fallback for mobile / hardware buttons: react when tab visibility changes.
+// This cannot intercept the actual screenshot, but it can quickly cover the UI.
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    lastHiddenTime = performance.now();
+    return;
+  }
+
+  const now = performance.now();
+  if (now - lastHiddenTime < 2000) {
+    showScreenshotBlocker();
+  }
+});
