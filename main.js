@@ -96,8 +96,26 @@ function showScreenshotBlocker(durationMs = 10000) {
   }, durationMs);
 }
 
-window.addEventListener("keydown", (event) => {
-  if (event.key === "PrintScreen") {
+function handleScreenshotAttempt(event) {
+  const key = event.key;
+
+  const isPrintScreen =
+    key === "PrintScreen" ||
+    key === "Print Screen" ||
+    key === "PrtSc" ||
+    key === "PrtScn";
+
+  const isCtrlPrintScreen = isPrintScreen && event.ctrlKey;
+
+  const isMacScreenshot =
+    event.metaKey &&
+    event.shiftKey &&
+    (key === "3" || key === "4");
+
+  if (isPrintScreen || isCtrlPrintScreen || isMacScreenshot) {
     showScreenshotBlocker();
   }
-});
+}
+
+window.addEventListener("keydown", handleScreenshotAttempt);
+window.addEventListener("keyup", handleScreenshotAttempt);
