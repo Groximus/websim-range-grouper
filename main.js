@@ -151,3 +151,7 @@ document.addEventListener("visibilitychange", () => {
     showScreenshotBlocker();
   }
 });
+
+// Note: True OS-level screenshot blocking (e.g., Android FLAG_SECURE or iOS screen capture APIs)
+// cannot be enabled from web JavaScript; this app instead uses an overlay and visibility heuristics
+// as a best-effort mitigation.
